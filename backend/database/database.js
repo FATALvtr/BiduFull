@@ -45,7 +45,13 @@ db.exec(`
         FOREIGN KEY (pet_id) REFERENCES pets(id)
     )
 `);
-
+// Criar tabela de tokens revogados (logout)
+db.exec(`
+    CREATE TABLE IF NOT EXISTS tokens_revogados (
+        token TEXT PRIMARY KEY,
+        revogado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+`);
 
 console.log('Banco de dados BIDU conectado!');
 

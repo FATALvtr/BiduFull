@@ -7,6 +7,7 @@ const {
     cadastrarUsuario,
     listarUsuarios,
     loginUsuario,
+    logoutUsuario,
     buscarUsuario,
     editarUsuario,
     apagarUsuario
@@ -15,6 +16,7 @@ const {
 // Rotas públicas
 router.post('/', cadastrarUsuario);
 router.post('/login', loginUsuario);
+router.post('/logout', logoutUsuario);
 
 // A partir daqui, exige token
 router.use(autenticar);

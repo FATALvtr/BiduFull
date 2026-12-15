@@ -143,6 +143,27 @@ const loginUsuario = async (req, res) => {
         });
     }
 };
+// Logout de usuário
+const logoutUsuario = (req, res) => {
+    try {
+        const token = req.headers.authorization.split(' ')[1];
+
+        db.prepare(
+            'INSERT OR IGNORE INTO tokens_revogados (token) VALUES (?)'
+        ).run(token);
+
+        return res.status(200).json({
+            mensagem: 'Logout realizado com sucesso!'
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        return res.status(500).json({
+            mensagem: 'Erro ao fazer logout.'
+        });
+    }
+};
 // Buscar usuário por id
 const buscarUsuario = (req, res) => {
     try {
@@ -185,6 +206,11 @@ const editarUsuario = (req, res) => {
         if (!Number.isInteger(id)) {
             return res.status(400).json({
                 mensagem: 'Id inválido!'
+            });
+        }
+        if (req.usuario.id !== id) {   
+            return res.status(403).json({
+                mensagem: 'Você só pode alterar a própria conta!'
             });
         }
 
@@ -246,6 +272,11 @@ const apagarUsuario = (req, res) => {
                 mensagem: 'Id inválido!'
             });
         }
+        if (req.usuario.id !== id) {
+            return res.status(403).json({
+            mensagem: 'Você só pode alterar a própria conta!'
+            });
+        }
 
         const usuario = db.prepare(
             'SELECT id FROM usuarios WHERE id = ?'
@@ -291,6 +322,7 @@ module.exports = {
     cadastrarUsuario,
     listarUsuarios,
     loginUsuario,
+    logoutUsuario,
     buscarUsuario,
     editarUsuario,
     apagarUsuario

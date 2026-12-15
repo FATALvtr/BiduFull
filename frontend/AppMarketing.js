@@ -1,4 +1,4 @@
-
+import { cores, tipografia, componentes } from './theme';
 import React, { useRef, useState } from 'react';
 import {
   View,

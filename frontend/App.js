@@ -1,4 +1,4 @@
-
+import { cores, tipografia, componentes } from './theme';
 import React, { useState } from 'react';
 import {
   View,
@@ -239,27 +239,27 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#F5F8F5'
+    backgroundColor: cores.fundo
   },
   sidebar: {
     width: 250,
-    backgroundColor: '#174D2B',
+    backgroundColor: cores.superficie,
     padding: 22,
     paddingTop: 30
   },
   logo: {
     fontSize: 29,
     fontWeight: '900',
-    color: '#FFFFFF'
+    color: cores.texto
   },
   sidebarSubtitle: {
-    color: '#C6E2CD',
+    color: cores.textoApoio,
     fontSize: 12,
     marginTop: 5,
     marginBottom: 45
   },
   menuLabel: {
-    color: '#A7CBB1',
+    color: cores.textoSuave,
     fontSize: 10,
     fontWeight: 'bold',
     marginBottom: 15
@@ -272,20 +272,20 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
   menuActive: {
-    backgroundColor: '#DDF3E3'
+    backgroundColor: cores.primaria
   },
   menuIcon: {
     fontSize: 18,
     marginRight: 13,
-    color: '#FFFFFF'
+    color: cores.texto
   },
   menuText: {
-    color: '#FFFFFF',
+    color: cores.texto,
     fontSize: 14,
     fontWeight: '600'
   },
   menuTextActive: {
-    color: '#174D2B',
+    color: cores.textoSobrePrimaria,
     fontWeight: '800'
   },
   sidebarFooter: {
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     paddingTop: 25
   },
   sidebarFooterText: {
-    color: '#B6D5BE',
+    color: cores.textoSuave,
     fontSize: 11
   },
   main: {
@@ -302,16 +302,16 @@ const styles = StyleSheet.create({
   },
   topbar: {
     height: 75,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: cores.superficie,
     borderBottomWidth: 1,
-    borderBottomColor: '#E8EEE8',
+    borderBottomColor: cores.card,
     paddingHorizontal: 25,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center'
   },
   breadcrumb: {
-    color: '#66736A',
+    color: cores.textoApoio,
     fontSize: 14
   },
   profile: {
@@ -320,17 +320,17 @@ const styles = StyleSheet.create({
     gap: 10
   },
   avatar: {
-    backgroundColor: '#E4F5E9',
+    backgroundColor: cores.card,
     padding: 10,
     borderRadius: 30
   },
   profileName: {
     fontWeight: 'bold',
-    color: '#174D2B',
+    color: cores.texto,
     fontSize: 13
   },
   profileRole: {
-    color: '#78857A',
+    color: cores.textoSuave,
     fontSize: 11
   },
   content: {
@@ -342,28 +342,30 @@ const styles = StyleSheet.create({
     paddingBottom: 25
   },
   pageTitle: {
-    color: '#174D2B',
+    color: cores.texto,
     fontSize: 27,
     fontWeight: '900'
   },
   pageSubtitle: {
-    color: '#78857A',
+    color: cores.textoApoio,
     fontSize: 14,
     marginTop: 7
   },
   welcome: {
-    backgroundColor: '#E4F5E9',
+    backgroundColor: cores.card,
+    borderLeftWidth: 4,
+    borderLeftColor: cores.primaria,
     padding: 23,
-    borderRadius: 15,
+    borderRadius: 8,
     marginBottom: 22
   },
   welcomeTitle: {
-    color: '#174D2B',
+    color: cores.texto,
     fontSize: 21,
     fontWeight: '900'
   },
   welcomeText: {
-    color: '#536B59',
+    color: cores.textoApoio,
     marginTop: 8,
     fontSize: 13
   },
@@ -379,11 +381,11 @@ const styles = StyleSheet.create({
   statCard: {
     flex: 1,
     minWidth: 130,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 13,
+    backgroundColor: cores.superficie,
+    borderRadius: 10,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E8EEE8'
+    borderColor: cores.card
   },
   statIcon: {
     fontSize: 23
@@ -391,26 +393,26 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 27,
     fontWeight: '900',
-    color: '#174D2B',
+    color: cores.primaria,
     marginTop: 12
   },
   statTitle: {
     fontSize: 12,
-    color: '#78857A',
+    color: cores.textoApoio,
     marginTop: 5
   },
   panel: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: cores.superficie,
+    borderRadius: 10,
     padding: 22,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#E8EEE8'
+    borderColor: cores.card
   },
   panelTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#174D2B',
+    color: cores.texto,
     marginBottom: 20
   },
   emptyIcon: {
@@ -421,68 +423,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#174D2B',
+    color: cores.texto,
     textAlign: 'center',
     marginTop: 12
   },
   emptyText: {
-    color: '#78857A',
+    color: cores.textoApoio,
     textAlign: 'center',
     lineHeight: 21,
     fontSize: 13,
     marginTop: 8,
-    marginBottom: 15
-  },
-  quickActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12
-  },
-  quickButton: {
-    flex: 1,
-    minWidth: 150,
-    backgroundColor: '#F1F8F2',
-    padding: 18,
-    borderRadius: 12,
-    alignItems: 'center'
-  },
-  quickIcon: {
-    fontSize: 25
-  },
-  quickText: {
-    color: '#174D2B',
-    fontWeight: '700',
-    fontSize: 12,
-    marginTop: 10,
-    textAlign: 'center'
-  },
-  mobileMenu: {
-    flexGrow: 0,
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    maxHeight: 55
-  },
-  mobileMenuItem: {
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginHorizontal: 4
-  },
-  mobileMenuText: {
-    fontSize: 12,
-    color: '#174D2B',
-    fontWeight: '600'
-  },
-  logoSmall: {
-    color: '#00A94F',
-    fontSize: 22,
-    fontWeight: '900'
-  },
-  footer: {
-    color: '#89958B',
-    textAlign: 'center',
-    fontSize: 11,
-    paddingVertical: 25
-  }
-});
