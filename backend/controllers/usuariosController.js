@@ -85,8 +85,198 @@ const listarUsuarios = (req, res) => {
         });
     }
 };
+// Login de usuário
+const loginUsuario = async (req, res) => {
+    try {
+        const { email, senha } = req.body;
 
-module.exports = {
-    cadastrarUsuario,
-    listarUsuarios
+        if (!email || !senha) {
+            return res.status(400).json({
+                mensagem: 'Informe e-mail e senha!'
+            });
+        }
+
+        const emailFormatado = email.trim().toLowerCase();
+
+        const usuario = db.prepare(
+            'SELECT * FROM usuarios WHERE email = ?'
+        ).get(emailFormatado);
+
+        // Mesma mensagem para e-mail errado ou senha errada
+        if (!usuario) {
+            return res.status(401).json({
+                mensagem: 'E-mail ou senha inválidos!'
+            });
+        }
+
+        const senhaCorreta = await bcrypt.compare(senha, usuario.senha);
+
+        if (!senhaCorreta) {
+            return res.status(401).json({
+                mensagem: 'E-mail ou senha inválidos!'
+            });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Login realizado com sucesso!',
+            usuario: {
+                id: usuario.id,
+                nome: usuario.nome,
+                email: usuario.email,
+                tipoPerfil: usuario.tipoPerfil
+            }
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        return res.status(500).json({
+            mensagem: 'Erro interno ao fazer login.'
+        });
+    }
 };
+// Buscar usuário por id
+const buscarUsuario = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        const usuario = db.prepare(`
+            SELECT id, nome, email, tipoPerfil
+            FROM usuarios
+            WHERE id = ?
+        `).get(id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado!'
+            });
+        }
+
+        return res.status(200).json(usuario);
+
+    } catch (erro) {
+        console.error(erro);
+
+        return res.status(500).json({
+            mensagem: 'Erro ao buscar usuário.'
+        });
+    }
+};
+// Editar usuário
+const editarUsuario = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { nome, email } = req.body;
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        if (!nome || !email) {
+            return res.status(400).json({
+                mensagem: 'Informe nome e e-mail!'
+            });
+        }
+
+        const usuario = db.prepare(
+            'SELECT id FROM usuarios WHERE id = ?'
+        ).get(id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado!'
+            });
+        }
+
+        const emailFormatado = email.trim().toLowerCase();
+
+        // E-mail não pode pertencer a OUTRO usuário
+        const emailEmUso = db.prepare(
+            'SELECT id FROM usuarios WHERE email = ? AND id != ?'
+        ).get(emailFormatado, id);
+
+        if (emailEmUso) {
+            return res.status(409).json({
+                mensagem: 'E-mail já cadastrado!'
+            });
+        }
+
+        db.prepare(`
+            UPDATE usuarios
+            SET nome = ?, email = ?
+            WHERE id = ?
+        `).run(nome.trim(), emailFormatado, id);
+
+        return res.status(200).json({
+            mensagem: 'Usuário atualizado com sucesso!',
+            usuario: { id, nome: nome.trim(), email: emailFormatado }
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        return res.status(500).json({
+            mensagem: 'Erro ao editar usuário.'
+        });
+    }
+};
+// Apagar usuário
+const apagarUsuario = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        const usuario = db.prepare(
+            'SELECT id FROM usuarios WHERE id = ?'
+        ).get(id);
+
+        if (!usuario) {
+            return res.status(404).json({
+                mensagem: 'Usuário não encontrado!'
+            });
+        }
+
+        // Tem pets ou passeios ligados a ele?
+        const temPets = db.prepare(
+            'SELECT id FROM pets WHERE usuario_id = ?'
+        ).get(id);
+
+        const temPasseios = db.prepare(`
+            SELECT id FROM passeios
+            WHERE tutor_id = ? OR cuidador_id = ?
+        `).get(id, id);
+
+        if (temPets || temPasseios) {
+            return res.status(409).json({
+                mensagem: 'Não é possível apagar: o usuário possui pets ou passeios.'
+            });
+        }
+
+        db.prepare('DELETE FROM usuarios WHERE id = ?').run(id);
+
+        return res.status(200).json({
+            mensagem: 'Usuário apagado com sucesso!'
+        });
+
+    } catch (erro) {
+        console.error(erro);
+
+        return res.status(500).json({
+            mensagem: 'Erro ao apagar usuário.'
+        });
+    }
+};
+module.exports = { cadastrarUsuario, listarUsuarios, loginUsuario };
