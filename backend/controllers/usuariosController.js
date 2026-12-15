@@ -1,6 +1,7 @@
 
 const db = require('../database/database');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 
 // Cadastrar usuário
 const cadastrarUsuario = async (req, res) => {
@@ -117,8 +118,15 @@ const loginUsuario = async (req, res) => {
             });
         }
 
+                const token = jwt.sign(
+            { id: usuario.id, tipoPerfil: usuario.tipoPerfil },
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
         return res.status(200).json({
             mensagem: 'Login realizado com sucesso!',
+            token,
             usuario: {
                 id: usuario.id,
                 nome: usuario.nome,
@@ -279,4 +287,11 @@ const apagarUsuario = (req, res) => {
         });
     }
 };
-module.exports = { cadastrarUsuario, listarUsuarios, loginUsuario };
+module.exports = {
+    cadastrarUsuario,
+    listarUsuarios,
+    loginUsuario,
+    buscarUsuario,
+    editarUsuario,
+    apagarUsuario
+};

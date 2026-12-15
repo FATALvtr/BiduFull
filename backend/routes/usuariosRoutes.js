@@ -1,6 +1,7 @@
 const express = require('express');
-
 const router = express.Router();
+
+const autenticar = require('../middlewares/autenticar');
 
 const {
     cadastrarUsuario,
@@ -11,8 +12,13 @@ const {
     apagarUsuario
 } = require('../controllers/usuariosController');
 
+// Rotas públicas
 router.post('/', cadastrarUsuario);
 router.post('/login', loginUsuario);
+
+// A partir daqui, exige token
+router.use(autenticar);
+
 router.get('/', listarUsuarios);
 router.get('/:id', buscarUsuario);
 router.put('/:id', editarUsuario);

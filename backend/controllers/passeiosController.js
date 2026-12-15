@@ -140,10 +140,141 @@ const concluirPasseio = (req, res) => {
         });
     }
 };
+// Buscar passeio por id
+const buscarPasseio = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        const passeio = db.prepare(
+            'SELECT * FROM passeios WHERE id = ?'
+        ).get(id);
+
+        if (!passeio) {
+            return res.status(404).json({
+                mensagem: 'Passeio não encontrado!'
+            });
+        }
+
+        return res.status(200).json(passeio);
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({
+            mensagem: 'Erro ao buscar passeio.'
+        });
+    }
+};
+
+// Editar passeio (só enquanto pendente)
+const editarPasseio = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const { data, horario, endereco } = req.body;
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        if (!data || !horario || !endereco) {
+            return res.status(400).json({
+                mensagem: 'Informe data, horário e endereço!'
+            });
+        }
+
+        const passeio = db.prepare(
+            'SELECT id, status FROM passeios WHERE id = ?'
+        ).get(id);
+
+        if (!passeio) {
+            return res.status(404).json({
+                mensagem: 'Passeio não encontrado!'
+            });
+        }
+
+        if (passeio.status !== 'pendente') {
+            return res.status(409).json({
+                mensagem: 'Só é possível editar passeios pendentes!'
+            });
+        }
+
+        db.prepare(`
+            UPDATE passeios
+            SET data = ?, horario = ?, endereco = ?
+            WHERE id = ?
+        `).run(data, horario, endereco.trim(), id);
+
+        const atualizado = db.prepare(
+            'SELECT * FROM passeios WHERE id = ?'
+        ).get(id);
+
+        return res.status(200).json({
+            mensagem: 'Passeio atualizado com sucesso!',
+            passeio: atualizado
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({
+            mensagem: 'Erro ao editar passeio.'
+        });
+    }
+};
+
+// Cancelar (apagar) passeio (só enquanto pendente)
+const apagarPasseio = (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id)) {
+            return res.status(400).json({
+                mensagem: 'Id inválido!'
+            });
+        }
+
+        const passeio = db.prepare(
+            'SELECT id, status FROM passeios WHERE id = ?'
+        ).get(id);
+
+        if (!passeio) {
+            return res.status(404).json({
+                mensagem: 'Passeio não encontrado!'
+            });
+        }
+
+        if (passeio.status !== 'pendente') {
+            return res.status(409).json({
+                mensagem: 'Só é possível cancelar passeios pendentes!'
+            });
+        }
+
+        db.prepare('DELETE FROM passeios WHERE id = ?').run(id);
+
+        return res.status(200).json({
+            mensagem: 'Passeio cancelado com sucesso!'
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({
+            mensagem: 'Erro ao cancelar passeio.'
+        });
+    }
+};
 
 module.exports = {
     solicitarPasseio,
     listarPasseios,
+    buscarPasseio,
+    editarPasseio,
+    apagarPasseio,
     aceitarPasseio,
     concluirPasseio
 };
